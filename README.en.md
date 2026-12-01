@@ -8,7 +8,7 @@ A small society you can pause, rewind and fork: about two hundred residents live
 
 - **Open it**: <https://microcity.linjiejim.com/app/> (no sign-up, no server, no API key)
 - **Introduction and video**: <https://microcity.linjiejim.com/?lang=en>
-- **Classic version** (the outage-notice lab): <https://microcity.linjiejim.com/classic/>
+- **Classic version** (the outage-notice lab): needs a server, so it is not online; run it locally (see below)
 - **Experiments**: [docs/experiments](docs/experiments/README.md) · **The story behind it**: [Can society be simulated?](https://jimlin.me/en/writing/microcity-can-society-be-simulated)
 
 ## The new version (v5): a living society
@@ -23,7 +23,7 @@ Then open http://127.0.0.1:5320. See the [v5 spec](docs/specs/20261118-microcity
 
 ## The classic version
 
-Everything below describes the classic version, now served at `/classic/` on the demo site.
+Everything below describes the classic version. It needs a server and has not been on the online demo since 2026-12-01; run it locally (see "Five-minute start" below).
 
 A miniature town of 30–60 residents, built for social experiments.
 
@@ -33,7 +33,6 @@ Send a power-outage notice into it, then watch:
 
 Click on anyone to see **why they know, why they chose what they chose, and what they didn't choose**. A finding only counts if it holds across many random seeds and under two different "minds" (a rule-based mind and Jev).
 
-- **Live demo**: <https://microcity.linjiejim.com/classic/> (guess first, then run; visitors get the rule-based mind only)
 - **Experiments so far**: [docs/experiments](docs/experiments/README.md)
 - **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md)
 
@@ -58,8 +57,6 @@ Details:
 - [Classic cases: cry wolf, knowledge gap, telephone game](docs/experiments/20260929-classic-cases.md)
 
 ## Five-minute start
-
-**No install**: open the demo's gallery, pick a card, guess, see the answer, click "rerun here", then "copy and edit" to make it your own experiment.
 
 **Locally** (Node 22+, pnpm):
 

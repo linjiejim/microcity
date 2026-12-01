@@ -8,7 +8,7 @@
 
 - **打开就能用**：<https://microcity.linjiejim.com/app/>（不用注册，不需要服务器和密钥）
 - **介绍与视频**：<https://microcity.linjiejim.com>
-- **经典版**（停电通知实验室）：<https://microcity.linjiejim.com/classic/>
+- **经典版**（停电通知实验室）：需要服务端，不在线上，在本机跑（见下文）
 - **做过的实验**：[docs/experiments](docs/experiments/README.md) · **来历**：[社会能被模拟吗](https://jimlin.me/writing/microcity-can-society-be-simulated)
 
 ## 新版：活的小社会
@@ -68,10 +68,9 @@ pnpm probe
 
 点任何一个人，都能看到这个人**为什么知道、为什么这样选、没选的是什么**。每条结论都要在多个随机种子、两种“心智”（规则 / Jev）下成立才算数。
 
-经典版在 `packages/sim`、`apps/server`、`apps/web`，演示站上的地址是 `/classic/`。
+经典版在 `packages/sim`、`apps/server`、`apps/web`。它需要服务端，2026-12-01 起不再放在线上演示站，在本机跑（见下面的「五分钟上手」）。
 
 
-- **演示站**：<https://microcity.linjiejim.com/classic/>（先猜，再跑；访客只开放规则模式）
 - **做过的实验**：[docs/experiments](docs/experiments/README.md)
 - **参与**：[CONTRIBUTING.md](CONTRIBUTING.md)
 
@@ -94,8 +93,6 @@ pnpm probe
 - [经典实验复现：狼来了、知沟、传话游戏](docs/experiments/20260929-classic-cases.md)
 
 ## 五分钟上手
-
-**不装环境**：打开演示站的“广场”，挑一张卡片先猜，看答案，点“在这里重跑”，再点“复制并修改”，改成你自己的实验。
 
 **在本机**：
 

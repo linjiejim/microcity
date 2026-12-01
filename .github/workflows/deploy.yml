@@ -1,9 +1,8 @@
-# 推送到 main 后部署公开演示站（自己部署见 DEPLOY.md）。
-# 只在配了仓库变量 DEPLOY_ENVIRONMENT 的仓库运行，fork 里默认不会触发。
-# 仓库变量：DEPLOY_ENVIRONMENT（environment 名）。
-# environment 的 secrets：DEV_SERVER_HOST / PORT / USERNAME / SSH_KEY，以及 DEPLOY_APP_DIR（服务器上的仓库目录）、
-# DEPLOY_APP_PORT（服务端口）——后两个也放 secrets，是为了在公开的运行日志里打码。
-# 服务器用只读 deploy key（~/.ssh/deploy_microcity）经 ssh.github.com:443 拉代码，仓库私有或公开都一样。
+# 推送到 main 后把公开演示站发布到 GitHub Pages（v5 方案 D101，见 DEPLOY.md）：
+#   /        落地页（apps/landing）
+#   /app/    新版（apps/studio，纯静态）
+#   /classic/ 旧链接的转向页（apps/landing/public/classic/）；经典版需要服务端，不在线上
+# 只在 linjiejim/microcity 里运行；fork 想发布到自己的 Pages，改掉 build 的 if。
 name: Deploy demo site
 
 on:
@@ -11,9 +10,16 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
-  check:
-    if: vars.DEPLOY_ENVIRONMENT != ''
+  build:
+    if: github.repository == 'linjiejim/microcity'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -26,38 +32,43 @@ jobs:
       - run: pnpm check
         env:
           MICROCITY_OFFLINE: '1'
+      - name: Build the landing page and the new version
+        run: |
+          MICROCITY_STUDIO_BASE=/app/ pnpm build:studio
+          pnpm build:landing
+      # 落地页在根路径，新版在 /app/；Pages 只有一个 404.html，用落地页（两份的资源都是绝对路径，放在哪一层都能加载）。
+      - name: Assemble the site
+        run: |
+          set -euo pipefail
+          rm -rf site && mkdir site
+          cp -R apps/landing/dist/. site/
+          mkdir site/app && cp -R apps/studio/dist/. site/app/
+          cp site/index.html site/404.html
+          test -f site/classic/index.html
+          echo "site: $(find site -type f | wc -l) files, $(du -sh site | cut -f1)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
 
   deploy:
-    needs: [check]
-    if: vars.DEPLOY_ENVIRONMENT != ''
+    needs: build
     runs-on: ubuntu-latest
-    environment: ${{ vars.DEPLOY_ENVIRONMENT }}
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: https://microcity.linjiejim.com
     steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.DEV_SERVER_HOST }}
-          port: ${{ secrets.DEV_SERVER_PORT }}
-          username: ${{ secrets.DEV_SERVER_USERNAME }}
-          key: ${{ secrets.DEV_SERVER_SSH_KEY }}
-          script: |
-            set -e
-            export NVM_DIR="$HOME/.nvm"; source "$NVM_DIR/nvm.sh"; nvm use 22
-            eval $(ssh-agent -s) >/dev/null
-            trap 'eval $(ssh-agent -k) >/dev/null 2>&1 || true' EXIT
-            ssh-add ~/.ssh/deploy_microcity
-            export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no -o HostName=ssh.github.com -p 443"
-            APP_DIR="${{ secrets.DEPLOY_APP_DIR }}"; cd "$APP_DIR"; export CI=true; mkdir -p logs data
-            git fetch origin main && git reset --hard origin/main
-            NEW_HASH=$(md5sum pnpm-lock.yaml | cut -d' ' -f1)
-            OLD_HASH=$(cat .deploy-lock-hash 2>/dev/null || echo "")
-            if [ "$NEW_HASH" != "$OLD_HASH" ]; then
-              pnpm install --frozen-lockfile
-              pnpm rebuild esbuild   # this host ignores esbuild's build script
-              echo "$NEW_HASH" > .deploy-lock-hash
-            fi
-            pnpm build:site
-            # PM2 的输出会列出主机上的所有进程，公开仓库的运行日志里不要它
-            pm2 startOrRestart ecosystem.config.cjs --update-env >/dev/null && pm2 save >/dev/null
-            for i in 1 2 3 4 5; do sleep 3; S=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:${{ secrets.DEPLOY_APP_PORT }}/api/health || true); echo "attempt $i: HTTP $S"; [ "$S" = "200" ] && break; done
-            [ "$S" = "200" ] || { tail -30 logs/error.log 2>/dev/null || true; exit 1; }
+      - id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Verify
+        run: |
+          SITE=https://microcity.linjiejim.com
+          for url in / /app/ /classic/; do
+            for i in 1 2 3 4 5 6; do
+              S=$(curl -s -o /dev/null -w '%{http_code}' "$SITE$url")
+              echo "$url attempt $i: HTTP $S"; [ "$S" = "200" ] && continue 2; sleep 10
+            done
+            exit 1
+          done

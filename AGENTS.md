@@ -2,11 +2,11 @@
 
 微缩城 MicroCity：一个可以暂停、倒带、分叉的小社会。
 
-按 [v5 方案](docs/specs/20261118-microcity-v5-living-society.md) 重做（D62–D100）：
+按 [v5 方案](docs/specs/20261118-microcity-v5-living-society.md) 重做（D62–D101）：
 - **新版**：`packages/society`（需求驱动的生活内核、干预、统计与指标、四个社区配方）+ `apps/studio`（纯浏览器应用：世界、画像、实验台）。M0–M5 已落地。
-- **经典版**：`packages/sim` + `apps/server` + `apps/web`，停电通知传播实验室（v0–v4，标签 `v4-classic`）。原样保留到完整的信息传播在新内核里重做之后再删（D63、D89）；演示站上它在 `/classic/`。
+- **经典版**：`packages/sim` + `apps/server` + `apps/web`，停电通知传播实验室（v0–v4，标签 `v4-classic`）。原样保留到完整的信息传播在新内核里重做之后再删（D63、D89）；2026-12-01 起不放在演示站上，只在本机跑（D101）。
 
-先读 [README](README.md)、[docs/specs](docs/specs/README.md) 与 [docs/experiments](docs/experiments/README.md)；改动前对照方案的决定记录（D1…D100）。新功能只加在新版里；经典版只修会影响演示站的问题。
+先读 [README](README.md)、[docs/specs](docs/specs/README.md) 与 [docs/experiments](docs/experiments/README.md)；改动前对照方案的决定记录（D1…D101）。新功能只加在新版里；经典版只修让它在本机跑不起来的问题。
 
 ## 仓库结构
 
@@ -35,7 +35,7 @@ apps/studio/       新应用：纯静态，没有服务端
   share.ts         分享链接：编码与清洗
   theme/ ui/       v4 的颜色、图标、组件
 apps/landing/      落地页（纯静态，中英双语）：content.ts 是全部文字，img/ 是压缩过的截图；视频从 docs/assets/v5/video 引入
-packages/sim/ apps/server/ apps/web/   经典版（见上）；apps/server 也负责上线时按路径提供三份前端（static.ts）
+packages/sim/ apps/server/ apps/web/   经典版（见上）；自己架完整的一套时 apps/server 按路径提供三份前端（static.ts）
 e2e/               Playwright 端到端测试
 scripts/           开发脚本；lab/ 是实验脚本，lab/society-probe.ts 是新内核的体检，lab/impact.ts 跑影响案例
 docs/video/        介绍视频的合成源与脚本（中英两版，见其 README；念好的旁白 vo/ 进仓库；成片在 docs/assets/v5/video/，中间文件在 .work/，不进仓库）
