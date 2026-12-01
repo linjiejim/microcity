@@ -92,9 +92,9 @@ export const COPY: Record<Lang, Copy> = {
     },
     classic: {
       title: '经典版：一张停电通知',
-      text: '第一版是一座 30 到 60 人的小镇。发一条停电通知进去，看每个人怎样得知、信不信、改不改安排、又告诉了谁。它还在，可以照常使用。',
+      text: '第一版是一座 30 到 60 人的小镇。发一条停电通知进去，看每个人怎样得知、信不信、改不改安排、又告诉了谁。它的代码还在仓库里，可以在本机跑；线上只放新版。',
       findings: ['狼来了：漏报伤的是当下，虚报伤的是以后。', '知沟：同一条通知，放在推送里先到年轻人手里，贴在公告栏上先到老人眼里。', '传话游戏：只要官方原文还在，走样就有上限。'],
-      open: '打开经典版的实验广场',
+      open: '看经典版的实验记录',
     },
     limits: {
       title: '它还说不了什么',
@@ -163,9 +163,9 @@ export const COPY: Record<Lang, Copy> = {
     },
     classic: {
       title: 'The classic version: one outage notice',
-      text: 'The first version was a town of 30 to 60 people. Send a power-outage notice in and watch who hears, who believes, who changes plans and whom they tell. It is still here and works as before.',
+      text: 'The first version was a town of 30 to 60 people. Send a power-outage notice in and watch who hears, who believes, who changes plans and whom they tell. Its code is still in the repository and runs on your own machine; only the new version is online.',
       findings: ['Cry wolf: missed warnings hurt the present, false alarms hurt the future.', 'Knowledge gap: by push, a notice reaches the young first; on the notice board, the old.', 'Telephone game: while the official text is around, distortion has a ceiling.'],
-      open: 'Open the classic experiment gallery',
+      open: 'Read the classic experiment record',
     },
     limits: {
       title: 'What it cannot tell you yet',
@@ -183,7 +183,7 @@ export const COPY: Record<Lang, Copy> = {
 
 export const LINKS = {
   app: APP,
-  classic: '/classic/',
+  classic: 'https://github.com/linjiejim/microcity/blob/main/docs/experiments/20260929-classic-cases.md',
   github: 'https://github.com/linjiejim/microcity',
   record: 'https://github.com/linjiejim/microcity/blob/main/docs/experiments/20261119-v5-impact-cases.md',
   blog: { zh: 'https://jimlin.me/writing/microcity-can-society-be-simulated', en: 'https://jimlin.me/en/writing/microcity-can-society-be-simulated' },
