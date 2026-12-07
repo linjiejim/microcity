@@ -36,6 +36,9 @@ jobs:
         run: |
           MICROCITY_STUDIO_BASE=/app/ pnpm build:studio
           pnpm build:landing
+        env:
+          # Cloudflare Web Analytics，"domain=token"（两个 vite.config.ts 里的 cfWebAnalytics）；fork 里没有就不带
+          CF_WEB_ANALYTICS: ${{ vars.CF_WEB_ANALYTICS }}
       # 落地页在根路径，新版在 /app/；Pages 只有一个 404.html，用落地页（两份的资源都是绝对路径，放在哪一层都能加载）。
       - name: Assemble the site
         run: |
