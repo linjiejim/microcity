@@ -663,9 +663,6 @@
   .packs {
     grid-template-columns: 1fr 1fr;
   }
-  .page {
-    padding: 150px 14px 30px;
-  }
   .page-head {
     flex-direction: column;
     align-items: flex-start;

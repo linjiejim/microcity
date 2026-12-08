@@ -503,20 +503,3 @@
   padding: 4px 6px;
   border-top: 1px solid var(--line);
 }
-
-@media (max-width: 900px) {
-  .card {
-    width: auto;
-    left: 14px;
-    top: auto;
-    height: 46%;
-    bottom: 150px;
-  }
-  .following .timebar {
-    right: 14px;
-  }
-  .people {
-    width: auto;
-    right: 14px;
-  }
-}

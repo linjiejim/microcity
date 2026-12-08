@@ -284,7 +284,7 @@ export class CameraRig {
     on('pointerdown', (e) => {
       el.setPointerCapture(e.pointerId);
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (this.pointers.size === 2) {
+      if (this.pointers.size > 1) {
         const [a, b] = [...this.pointers.values()];
         this.pinch = Math.hypot(a!.x - b!.x, a!.y - b!.y);
         this.dragging = null;
@@ -294,11 +294,10 @@ export class CameraRig {
     });
     on('pointermove', (e) => {
       const p = this.pointers.get(e.pointerId);
-      if (p) {
-        p.x = e.clientX;
-        p.y = e.clientY;
-      }
-      if (this.pointers.size === 2) {
+      if (!p) return;
+      p.x = e.clientX;
+      p.y = e.clientY;
+      if (this.pointers.size > 1) {
         const [a, b] = [...this.pointers.values()];
         const d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
         if (this.pinch > 0 && d > 0) this.zoom(this.pinch / d);
@@ -317,7 +316,8 @@ export class CameraRig {
       else this.pan(dx, dy);
     });
     const up = (e: PointerEvent) => {
-      this.pointers.delete(e.pointerId);
+      if (!this.pointers.delete(e.pointerId)) return;
+      this.pinch = 0;
       const g = this.dragging;
       this.dragging = null;
       if (g && g.moved < 5 && e.type === 'pointerup') {
@@ -327,6 +327,7 @@ export class CameraRig {
     };
     on('pointerup', up);
     on('pointercancel', up);
+    on('lostpointercapture', up);
     on(
       'wheel',
       (e) => {

@@ -51,7 +51,16 @@ export function PeoplePanel() {
           const doing = !ps ? '' : ps.loc.k === 'move' ? `去${runtime.placeName(ps.loc.move.to)}` : (ps.act?.label ?? '');
           return (
             <li key={p.id}>
-              <button type="button" className={`person-row${follow === p.id ? ' on' : ''}`} onClick={() => runtime.follow(p.id)} data-testid={`person-${p.id}`}>
+              <button
+                type="button"
+                className={`person-row${follow === p.id ? ' on' : ''}`}
+                onClick={() => {
+                  runtime.follow(p.id);
+                  // 窄屏上名单和人物卡共用画布边缘，选中后让出人物卡。
+                  if (matchMedia('(max-width: 900px), (max-width: 1000px) and (pointer: coarse)').matches) set({ peopleOpen: false });
+                }}
+                data-testid={`person-${p.id}`}
+              >
                 <Avatar look={p.look} size={30} />
                 <span className="grow">
                   <b>{p.name}</b>
