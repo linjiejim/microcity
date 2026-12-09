@@ -4,6 +4,7 @@ import './theme/tokens.css';
 import './ui/ui.css';
 import './app.css';
 import './pages.css';
+import './mobile.css';
 import { CommunityModal } from './community/CommunityModal.tsx';
 import { PeoplePanel } from './hud/PeoplePanel.tsx';
 import { PersonCard } from './hud/PersonCard.tsx';

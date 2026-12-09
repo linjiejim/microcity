@@ -34,17 +34,6 @@ export function TimeBar() {
     const r = strip.current!.getBoundingClientRect();
     return d0 + Math.max(0, Math.min(0.9999, (clientX - r.left) / r.width)) * DAY;
   };
-  const drag = (e: React.PointerEvent) => {
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-    runtime.seek(timeAt(e.clientX));
-    const move = (ev: PointerEvent) => runtime.seek(timeAt(ev.clientX));
-    const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-  };
   const hoverSeg = hover ? segments.find((s) => hover.t >= s.t0 && hover.t < s.t1) : undefined;
 
   return (
@@ -71,10 +60,18 @@ export function TimeBar() {
         className="strip"
         ref={strip}
         data-testid="strip"
-        onPointerDown={drag}
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          runtime.seek(timeAt(e.clientX));
+        }}
         onPointerMove={(e) => {
-          const r = strip.current!.getBoundingClientRect();
-          setHover({ x: e.clientX - r.left, t: timeAt(e.clientX) });
+          const t = timeAt(e.clientX);
+          if (e.currentTarget.hasPointerCapture(e.pointerId) && e.isPrimary) runtime.seek(t);
+          if (e.pointerType === 'mouse') {
+            const r = e.currentTarget.getBoundingClientRect();
+            setHover({ x: e.clientX - r.left, t });
+          }
         }}
         onPointerLeave={() => setHover(null)}
       >
