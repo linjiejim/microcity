@@ -38,8 +38,6 @@ class Runtime {
   private wall = 0;
   private wantDay = 0;
   private pendingWho: string | undefined;
-  /** 画面是否在看（不在看时不推进时钟、不画） */
-  visible = true;
 
   /** 打开一个世界；at 是想停在的时刻（不给就从第一天清晨开始），who 是打开后要跟着的人 */
   boot(config: WorldConfig, at?: number, who?: string): void {
@@ -138,8 +136,8 @@ class Runtime {
 
   /** 画一帧。dt 是墙钟毫秒 */
   frame(dt: number): void {
-    if (!this.visible) return;
     const s = useApp.getState();
+    if (s.view !== 'world') return;
     this.wall += dt;
     const cur = this.cursor;
     if (cur && s.playing && !s.waiting) {

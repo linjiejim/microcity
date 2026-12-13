@@ -82,6 +82,14 @@ test.describe('窄屏画像与实验台', () => {
     await noHorizontalOverflow(lab);
     await page.getByTestId('micro-open').tap();
     await expect(page.getByTestId('iv-clear')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId('clock')).toHaveText('07:00');
+    await page.getByTestId('play').tap();
+    await expect(page.getByTestId('clock')).not.toHaveText('07:00');
+    await page.getByTestId('play').tap();
+    const strip = page.getByTestId('strip');
+    const box = (await strip.boundingBox())!;
+    await strip.tap({ position: { x: box.width / 4, y: box.height / 2 } });
+    await expect(page.getByTestId('clock')).toHaveText(/^(05:5[5-9]|06:0[0-5])$/);
     await page.getByTestId('iv-clear').tap();
     await expect(page.getByTestId('iv-chip')).toBeHidden();
   });

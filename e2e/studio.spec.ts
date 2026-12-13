@@ -182,9 +182,6 @@ test('实验台：选案例、先猜、跑、看判定；找到受影响最大�
   await expect(page.getByTestId('lab')).toBeVisible();
   expect(await page.getByTestId('cases').locator('.case').count()).toBeGreaterThanOrEqual(6);
   await page.getByTestId('case-rain').click();
-  // 测试里跑小一点：2 个种子、7 天
-  await page.getByTestId('lab-seeds').fill('2');
-  await page.getByTestId('lab-days').fill('7');
   await expect(page.getByTestId('iv-0')).toContainText('雨天');
   await expect(page.getByTestId('lab-run')).toContainText('不猜了');
   for (const id of ['P1', 'P2', 'P3', 'P4']) await page.getByTestId(`guess-pick-${id}`).getByText('会更低').click();
@@ -199,7 +196,8 @@ test('实验台：选案例、先猜、跑、看判定；找到受影响最大�
   expect(await page.getByTestId('lab-allmetrics').locator('tr').count()).toBeGreaterThan(5);
 
   const first = page.getByTestId('lab-affected').locator('.person-row').first();
-  const name = (await first.locator('b').innerText()).trim();
+  const name = '孟桂兰';
+  await expect(first.locator('b')).toHaveText(name);
   await first.click();
   await expect(page.getByTestId('micro')).toContainText(name);
   // 这一天要在两条世界线上各重算一遍，稍等
@@ -212,6 +210,21 @@ test('实验台：选案例、先猜、跑、看判定；找到受影响最大�
   await expect(page.getByTestId('app')).toHaveAttribute('data-phase', 'ready', { timeout: 60_000 });
   await expect(page.getByTestId('iv-chip')).toContainText('有干预');
   await expect(page.getByTestId('person-name')).toHaveText(name, { timeout: 30_000 });
+  // 跳入时已经在第 9 天早上，人物卡和时间轴也要从当天快照推进到这一刻。
+  await expect(page.getByTestId('day-label')).toContainText('第 9 天');
+  const play = page.getByTestId('play');
+  await expect(play).toHaveAttribute('title', /播放/);
+  await expect(page.getByTestId('clock')).toHaveText('07:00');
+  await expect(page.getByTestId('doing')).toHaveText('在家歇着');
+  await play.click();
+  await expect.poll(() => clockMinutes(page)).toBeGreaterThan(7 * 60);
+  await play.click();
+  const strip = page.getByTestId('strip');
+  const box = (await strip.boundingBox())!;
+  await strip.click({ position: { x: box.width * 6.25 / 24, y: box.height / 2 } });
+  await expect(page.getByTestId('doing')).toHaveText('在老周早点吃早饭');
+  await strip.click({ position: { x: box.width * 7 / 24, y: box.height / 2 } });
+  await expect(page.getByTestId('doing')).toHaveText('在家歇着');
   await page.getByTestId('iv-clear').click();
   await expect(page.getByTestId('iv-chip')).toBeHidden();
 });

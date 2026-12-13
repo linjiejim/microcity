@@ -21,10 +21,6 @@ export function TopBar() {
   const [copied, setCopied] = useState(false);
   const night = now % 86400 < 6 * 3600 || now % 86400 > 19 * 3600;
   const ivs = runtime.config.interventions;
-  const go = (v: View) => {
-    runtime.visible = v === 'world';
-    set({ view: v });
-  };
   return (
     <header className={`topbar${view === 'world' ? '' : ' solid'}`}>
       <div className="hud where" data-testid="where">
@@ -49,7 +45,7 @@ export function TopBar() {
         <Segmented<View>
           testId="nav"
           value={view}
-          onChange={go}
+          onChange={(view) => set({ view })}
           options={[
             { value: 'world', label: '世界', icon: 'cube', title: '看这个社区过日子' },
             { value: 'portrait', label: '画像', icon: 'activity', title: '这是个什么样的社区' },

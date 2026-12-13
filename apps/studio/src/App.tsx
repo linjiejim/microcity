@@ -30,7 +30,6 @@ export function App() {
 
   useEffect(() => {
     const view: View = link.experiment || link.view === 'lab' ? 'lab' : link.view === 'portrait' ? 'portrait' : 'world';
-    runtime.visible = view === 'world';
     // 带 t 的链接打开就停在那一刻
     set({ view, playing: link.t === undefined });
     runtime.boot(link.config, link.t, link.who);
